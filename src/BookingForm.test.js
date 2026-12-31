@@ -1,0 +1,11 @@
+import React from 'react';
+import {render,screen,fireEvent} from '@testing-library/react';
+import '@testing-library/jest-dom';
+import BookingForm,{isValid,today} from './BookingForm';
+import {initializeTimes,updateTimes} from './Main';
+import {fetchAPI} from './api';
+test('renders booking form and HTML validation',()=>{render(<BookingForm/>);expect(screen.getByLabelText('Choose date')).toBeRequired();expect(screen.getByLabelText('Number of guests')).toHaveAttribute('max','10');expect(screen.getByRole('button')).toBeDisabled();});
+test('initializes times',()=>{expect(initializeTimes()).toEqual(fetchAPI(new Date()));});
+test('updates times',()=>{expect(updateTimes([],{date:'2027-01-05'})).toEqual(fetchAPI(new Date('2027-01-05T12:00:00')));});
+test('validates guest count and time',()=>{const data={date:today(),time:'17:00',guests:'2',occasion:'Birthday'};expect(isValid(data,['17:00'])).toBe(true);expect(isValid({...data,guests:'11'},['17:00'])).toBe(false);expect(isValid(data,[])).toBe(false);});
+test('submits valid reservation',()=>{const submitForm=jest.fn(()=>true);render(<BookingForm availableTimes={['17:00']} submitForm={submitForm}/>);fireEvent.change(screen.getByLabelText('Choose date'),{target:{value:today()}});fireEvent.change(screen.getByLabelText('Choose time'),{target:{value:'17:00'}});fireEvent.click(screen.getByRole('button'));expect(submitForm).toHaveBeenCalled();});
